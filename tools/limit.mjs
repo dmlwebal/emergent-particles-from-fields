@@ -1,0 +1,7 @@
+// Predicted charge limits for a lone round lump, for each charge strength e given.  node tools/limit.mjs 0.1 0.2 ...
+import { createRequire } from 'module'; const require = createRequire(import.meta.url); const { solve } = require('../lump.js'); globalThis.window = {}; require('../values.js'); const K = window.QValues;
+const P = { f2: (K.top / K.vev) ** 2, g2: (K.higgs / K.vev) ** 2 }, o = { h: 0.25, n: 240, max: 5000 };
+for (const e of process.argv.slice(2).map(Number)) { const at = Q => { let r = solve({ ...P, e }, Q, null, o); if (!r.holds) { let p = solve(P, Q, null, o); for (let k = 1; k <= 8 && p.holds; k++) p = solve({ ...P, e: e * k / 8 }, Q, p, o); if (p.holds) r = p; } return r; };
+  const Qs = [130, 160, 200, 250, 320, 400, 500, 650, 800, 1000, 1300, 1700, 2200, 3000, 4000, 6000], rs = Qs.map(at), good = Qs.filter((_, i) => rs[i].bound), ok = Qs.filter((_, i) => rs[i].holds), best = rs.filter(r => r.holds).sort((a, b) => a.perQ - b.perQ)[0];
+  let top = ok.at(-1); if (top && top < Qs.at(-1)) { let a = top, b = Qs[Qs.indexOf(top) + 1]; while (b - a > 20) { const m = (a + b) / 2; if (at(m).holds) a = m; else b = m; } top = Math.round(a); }
+  console.log(`e=${e.toFixed(3)} truly bound: ${good.length ? good[0] + ' to ' + good.at(-1) : 'none'} | can hold: ${ok.length ? ok[0] + ' to ' + top + (top === 6000 ? '+' : '') : 'none'} | tightest ${best ? best.perQ.toFixed(3) + ' at Q=' + best.Q : '-'}`); }

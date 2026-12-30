@@ -1,0 +1,36 @@
+(async function () {
+'use strict';
+const $ = id => document.getElementById(id), say = t => { $('say').textContent = t; }, q = new URLSearchParams(location.search);
+if (!navigator.gpu) return say('This browser cannot use the graphics chip this way. Try an up-to-date Chrome or Edge.');
+const ad = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }); if (!ad) return say('No graphics chip was offered to the browser.');
+const N = [64, 128, 256].includes(+q.get('n')) ? +q.get('n') : 128, need = N ** 3 * 12;
+const device = await ad.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: Math.max(need, 134217728), maxBufferSize: Math.max(need, 268435456) } });
+device.addEventListener('uncapturederror', e => { (window.gpuErrors ||= []).push(e.error.message); say('Graphics error: ' + e.error.message); });
+const canvas = $('c'), sim = await QF.create(device, N), view = QView.create(device, canvas, sim), L = N * sim.cfg.dx;
+let lumps = [], playing = !q.has('manual'), steps = 4, epoch = 0, kind = 'stir';
+const words = { stir: 'An even mist with faint ripples. Nobody has placed any particles.', same: 'Two pockets of the same charge, thrown at each other.', opposite: 'A pocket and its opposite, thrown at each other.' };
+function start(k) { kind = k; epoch++; lumps = []; QF.findLumps.top = 0; sim.cfg.cool = k === 'stir' ? 0.02 : 0; $('cool').value = sim.cfg.cool; sim.reset(k); say(words[k] + (sim.cfg.link ? '' : ' The fields are ignoring each other.')); show(); }
+async function read() { const ep = epoch, m = await sim.measure(); if (ep !== epoch) return; lumps = QF.findLumps(m, sim.cfg, lumps);
+  $('r-n').textContent = lumps.length; $('r-t').textContent = m.time.toFixed(0); $('r-q').textContent = (Math.round(m.Q) || 0); $('r-e').textContent = m.E.toFixed(0);
+  $('rows').replaceChildren(...lumps.slice(0, 10).map(l => { const tr = document.createElement('tr'); tr.className = l.q > 0 ? 'pos' : 'neg'; for (const v of [l.id, l.q.toFixed(0), (l.e / Math.abs(l.q)).toFixed(2)]) { const td = document.createElement('td'); td.textContent = v; tr.append(td); } return tr; })); return m; }
+const tags = []; function label() { const w = canvas.clientWidth, h = canvas.clientHeight; for (let i = 0; i < 14; i++) { const s = tags[i] ||= $('labels').appendChild(document.createElement('span')), l = lumps[i], p = l && view.project(l.pos.map(v => v / L));
+  s.hidden = !p || p[0] < 0 || p[0] > 1 || p[1] < 0 || p[1] > 1; if (!s.hidden) { s.className = l.q > 0 ? 'pos' : 'neg'; s.textContent = l.id + ' · ' + l.q.toFixed(0); s.style.transform = `translate(${p[0] * w + 14}px,${p[1] * h - 10}px)`; } } }
+function size() { const k = Math.min(1, 1000 / Math.max(canvas.clientWidth, 1)); canvas.width = Math.max(2, canvas.clientWidth * k | 0); canvas.height = Math.max(2, canvas.clientHeight * k | 0); }
+function show() { view.draw(); label(); }
+addEventListener('resize', () => { size(); show(); });
+document.querySelectorAll('[data-start]').forEach(b => b.addEventListener('click', () => start(b.dataset.start)));
+$('pause').addEventListener('click', e => { playing = !playing; e.target.setAttribute('aria-pressed', !playing); e.target.textContent = playing ? 'Pause' : 'Paused'; });
+$('link').addEventListener('click', e => { sim.cfg.link ^= 1; e.target.setAttribute('aria-pressed', !!sim.cfg.link); e.target.textContent = sim.cfg.link ? 'Fields affect each other' : 'Fields ignore each other'; start(kind); });
+$('cool').addEventListener('input', e => { sim.cfg.cool = +e.target.value; }); $('haze').addEventListener('input', e => { view.cam.haze = +e.target.value; });
+const keys = new Set(), move = { KeyW: ['f', 1], ArrowUp: ['f', 1], KeyS: ['f', -1], ArrowDown: ['f', -1], KeyD: ['r', 1], ArrowRight: ['r', 1], KeyA: ['r', -1], ArrowLeft: ['r', -1], KeyE: ['u', 1], KeyQ: ['u', -1] };
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return; keys.add(e.code); if (move[e.code]) e.preventDefault(); }); addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
+canvas.addEventListener('pointerdown', e => canvas.setPointerCapture(e.pointerId)); canvas.addEventListener('pointermove', e => { if (!e.buttons) return; view.cam.yaw -= e.movementX * 0.003; view.cam.pitch = Math.max(-1.5, Math.min(1.5, view.cam.pitch + e.movementY * 0.003)); });
+canvas.addEventListener('wheel', e => { e.preventDefault(); const f = view.axes().f; view.cam.eye = view.cam.eye.map((v, i) => v - f[i] * e.deltaY * 0.0006); }, { passive: false });
+let last = performance.now(), fps = 30, n = 0, inFlight = 0;
+function frame(now) { requestAnimationFrame(frame); if (inFlight > 1) return; const dt = Math.min(0.1, (now - last) / 1000); last = now; if (dt > 0) fps += (1 / dt - fps) * 0.05;
+  const ax = view.axes(), sp = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 0.9 : 0.3) * dt; for (const k of keys) if (move[k]) { const [d, s] = move[k]; view.cam.eye = view.cam.eye.map((v, i) => v + ax[d][i] * s * sp); }
+  if (playing) sim.step(steps); show(); inFlight++; device.queue.onSubmittedWorkDone().then(() => inFlight--);
+  if (++n % 20 === 0) { $('r-f').textContent = fps.toFixed(0); if (!sim.busy) read(); steps = Math.max(1, Math.min(10, steps + (fps > 32 ? 1 : fps < 24 ? -1 : 0))); } }
+size(); $('r-m').textContent = (sim.bytes / 1e6).toFixed(0) + ' MB'; start('stir'); window.app = { sim, view, start, read, show, device, get lumps() { return lumps; } };
+if (!q.has('manual')) requestAnimationFrame(frame);
+})();

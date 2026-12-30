@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quantum fields, stage 1</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <canvas id="c" tabindex="0" aria-label="3D view of the fields. Drag to look, W A S D or arrow keys to fly, Q and E for down and up."></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <section class="panel" id="controls" aria-label="Controls">
+    <h1>Fields first</h1>
+    <p id="say">Starting the graphics chip…</p>
+    <div class="row"><button data-start="stir">Stir the fields</button><button data-start="same">Collide, same charge</button><button data-start="opposite">Collide, opposite charge</button></div>
+    <div class="row"><button id="pause" aria-pressed="false">Pause</button><button id="link" aria-pressed="true">Fields affect each other</button></div>
+    <label>Cooling <input id="cool" type="range" min="0" max="0.1" step="0.005"></label>
+    <label>Higgs-like haze <input id="haze" type="range" min="0" max="3" step="0.1" value="1"></label>
+    <p class="help">Drag to look. W A S D to fly, Q and E for down and up, Shift for faster.</p>
+  </section>
+  <section class="panel" id="read" aria-label="Readings">
+    <h2>What has emerged</h2>
+    <dl><dt>Lumps</dt><dd id="r-n">0</dd><dt>Time</dt><dd id="r-t">0</dd><dt>Total charge</dt><dd id="r-q">0</dd><dt>Total energy</dt><dd id="r-e">0</dd><dt>Field memory</dt><dd id="r-m">0</dd><dt>Frames a second</dt><dd id="r-f">0</dd></dl>
+    <table><thead><tr><th scope="col">Lump</th><th scope="col">Charge</th><th scope="col">Energy per charge</th></tr></thead><tbody id="rows"></tbody></table>
+    <p class="help">A loose wave needs 2.00 energy per charge. Below that, the lump is holding itself together.</p>
+  </section>
+</main>
+<script src="fields.js"></script><script src="view.js"></script><script src="main.js"></script>
+</body>
+</html>

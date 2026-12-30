@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quantum fields, stage 3</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <canvas id="c" tabindex="0" aria-label="3D view of the fields. Drag to look, W A S D or arrow keys to fly, Q and E for down and up."></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <section class="panel" id="controls" aria-label="Controls">
+    <h1>Fields first</h1>
+    <p id="say">Starting the graphics chip…</p>
+    <div class="row"><button data-start="stir">Stir the fields</button><button data-start="one">One lump on its own</button><button data-start="same">Collide, same charge</button><button data-start="opposite">Collide, opposite charge</button></div>
+    <div class="row"><button id="pause" aria-pressed="false">Pause</button><button id="back">Turn time round</button><button id="model" aria-pressed="true">Real measured values</button><button id="link" aria-pressed="true">Fields affect each other</button></div>
+    <label><span>Charge <span id="r-c"></span></span> <input id="charge" type="range" min="0" max="0.5" step="any"></label>
+    <label><span>Lump holds <span id="r-lq"></span></span> <input id="lumpq" type="range" min="100" max="3000" step="50"></label>
+    <div class="row"><button id="measured">Set charge to the measured level</button></div>
+    <p id="plan" role="status"></p>
+    <label><span>Gravity <span id="r-g"></span></span> <input id="grav" type="range" min="-1" max="31" step="0.5" value="-1"></label>
+    <div class="row"><button id="sheet" aria-pressed="true">Show spacetime sheet</button></div>
+    <label><span>Temperature, kelvin</span> <input id="kelvin" type="text" inputmode="decimal" value="293"></label>
+    <label><span>Hotter</span> <input id="temp" type="range" min="0" max="14" step="any"></label>
+    <div class="row"><button id="room">Set to room temperature, 293 K</button></div>
+    <label><span>Contact with the heat</span> <input id="cool" type="range" min="0" max="0.1" step="0.005"></label>
+    <label>Higgs-like haze <input id="haze" type="range" min="0" max="3" step="0.1" value="1"></label>
+    <label>Electric glow <input id="glow" type="range" min="0" max="3" step="0.1" value="0.5"></label>
+    <p class="help">Changing charge or gravity starts again. Temperature changes as it runs.</p>
+    <p class="help">Drag to look. W A S D to fly, Q and E for down and up, Shift for faster.</p>
+  </section>
+  <section class="panel" id="read" aria-label="Readings">
+    <h2>What has emerged</h2>
+    <dl><dt>Lumps</dt><dd id="r-n">0</dd><dt>Time</dt><dd id="r-t">0</dd><dt>Total charge</dt><dd id="r-q">0</dd><dt>Total energy</dt><dd id="r-e">0</dd><dt>Electromagnetic energy</dt><dd id="r-em">0</dd><dt>Field temperature</dt><dd id="r-hot">0</dd><dt>Lump temperature</dt><dd id="r-lhot">0</dd><dt>Deepest dip in spacetime</dt><dd id="r-dip">none</dd><dt>Field memory</dt><dd id="r-m">0</dd><dt>Frames a second</dt><dd id="r-f">0</dd></dl>
+    <table><thead><tr><th scope="col">Lump</th><th scope="col">Charge</th><th scope="col">Energy per charge</th><th scope="col">Speed</th><th scope="col">Rest mass</th><th scope="col">Energy of motion</th></tr></thead><tbody id="rows"></tbody></table>
+    <p class="help">Speed is a fraction of light speed. Rest mass plus energy of motion is the lump's full energy, which is its relativistic mass. Lump temperature treats the lumps as a gas. Gravity readings are only rough once the dip passes 2%.</p>
+    <table><caption>Nearest pairs</caption><thead><tr><th scope="col">Pair</th><th scope="col">Apart</th><th scope="col">Electric</th><th scope="col">Gravity</th><th scope="col">Law fits?</th></tr></thead><tbody id="pairs"></tbody></table>
+    <p class="help">Plus pushes apart, minus pulls together. The laws of Coulomb and Newton treat lumps as points, so they fit only when lumps are not touching and are nearer than half the box. After a stir, the even background weakens both.</p>
+    <p class="help" id="r-units"></p>
+    <p class="help">A loose wave needs <span id="r-free"></span> energy per charge. Below that, the lump is holding itself together.</p>
+  </section>
+</main>
+<script src="values.js"></script><script src="lump.js"></script><script src="fields.js"></script><script src="view.js"></script><script src="main.js"></script>
+</body>
+</html>

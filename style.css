@@ -1,0 +1,19 @@
+:root { --ink:#eef0e4; --dim:#b4bdae; --line:#3d4a42; --glass:rgba(10,16,14,.86); --warm:#ffb066; --cold:#6fd3e6; }
+* { box-sizing:border-box; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+html,body,main { margin:0; height:100%; overflow:hidden; background:#070b0a; color:var(--ink); font:15px/1.5 Bahnschrift,"DIN Alternate","Segoe UI",sans-serif; }
+canvas { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:none; }
+canvas:active { cursor:grabbing; }
+.panel { position:absolute; top:16px; width:290px; max-height:calc(100% - 32px); overflow:auto; padding:16px 18px; background:var(--glass); border:1px solid var(--line); border-radius:4px; }
+#controls { left:16px; } #read { right:16px; width:330px; }
+h1 { font:italic 400 30px/1.1 Constantia,Georgia,serif; margin:0 0 8px; } h2 { font:italic 400 21px/1.2 Constantia,Georgia,serif; margin:0 0 8px; }
+p { margin:0 0 12px; } .help { color:var(--dim); font-size:13px; margin:10px 0 0; }
+.row { display:grid; gap:6px; margin-bottom:12px; }
+button { font:inherit; text-align:left; min-height:34px; padding:5px 11px; color:var(--ink); background:#1a2420; border:1px solid #6b7a70; border-radius:3px; cursor:pointer; }
+button:hover { background:#27352f; } button:active { background:#34463e; } button[aria-pressed=true] { border-color:var(--warm); color:var(--warm); }
+:focus-visible { outline:3px solid var(--warm); outline-offset:2px; } canvas:focus-visible { outline-offset:-3px; }
+label { display:grid; grid-template-columns:110px 1fr; align-items:center; gap:8px; min-height:30px; } input { width:100%; accent-color:var(--warm); } #kelvin { font:inherit; padding:4px 8px; color:var(--ink); background:#1a2420; border:1px solid #6b7a70; border-radius:3px; }
+dl { display:grid; grid-template-columns:1fr auto; margin:0 0 12px; } dt { color:var(--dim); } dd { margin:0; text-align:right; font-variant-numeric:tabular-nums; }
+caption { text-align:left; padding-top:12px; } #pairs td { font-size:13px; } table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:14px; } th { font-weight:400; color:var(--dim); text-align:right; border-bottom:1px solid var(--line); vertical-align:bottom; line-height:1.25; padding:0 0 4px 6px; } td { text-align:right; } th:first-child,td:first-child { text-align:left; }
+.pos { color:var(--warm); } .neg { color:var(--cold); }
+#labels { position:absolute; inset:0; pointer-events:none; overflow:hidden; } #labels span { position:absolute; left:0; top:0; padding:0 5px; font-size:13px; background:rgba(7,11,10,.72); border-left:2px solid; white-space:nowrap; }
+@media (max-width:760px) { #read { top:auto; bottom:8px; right:8px; left:8px; width:auto; max-height:28%; } #controls { left:8px; top:8px; right:8px; width:auto; max-height:44%; } }
