@@ -37,11 +37,16 @@ It is simplified in ways that matter:
 
 Its physics is checked on the graphics chip with `node tools/check-all-fields.mjs`; results are below.
 
+### The same 17 fields without a browser
+[`atoms/`](atoms/README.md#all-17-fields) also holds this as a Rust program with its own window. It reads its physics from this page's own file, so both always solve the same equations. A browser limits how much graphics memory a page may use; the program can use all that the card allows, so a strong machine can run grids of 192, 256 or more.
+
+![All 17 fields in the Rust window](pictures/all-fields-window.png)
+
 ## Precise mode
 [`rust/`](rust/README.md) holds the same physics written again in Rust, with 64-bit or 32-bit numbers. It has no picture; it is there to check the browser version and for exact runs.
 
 ## Several atoms
-[`atoms/`](atoms/README.md) holds two programs in Rust, each with its own live window. In the first, loose atoms are dropped in the wrong places and the electron fields pull them into shape. One oxygen and two hydrogens become water, bent at 105.6 degrees (measured: 104.5). Six carbons and six hydrogens become a perfect ring. Nothing in the code knows what a molecule is.
+[`atoms/`](atoms/README.md) also holds two programs about atoms, each with its own live window. In the first, loose atoms are dropped in the wrong places and the electron fields pull them into shape. One oxygen and two hydrogens become water, bent at 105.6 degrees (measured: 104.5). Six carbons and six hydrogens become a perfect ring. Nothing in the code knows what a molecule is.
 
 ![Oxygen and two hydrogens that have become water](pictures/several-water.png)
 
@@ -131,7 +136,7 @@ Name parts to run only those, for example `node tools/check.mjs check-pictures e
 - `lump.js`: exact round-lump solver, used for predictions
 - `chip.js`: tests the graphics chip and picks the best sums for it
 - `rust/`: precise mode, 64-bit or 32-bit
-- `atoms/`: several atoms, and two hydrogen atoms, each in a window
+- `atoms/`: several atoms, two hydrogen atoms, and all 17 fields, each in a window
 - `view.js`, `main.js`: the 3D view and the controls
 - `all-fields.html`, `all-fields.js`, `all-main.js`: the page with all 17 fields, its physics and its controls
 - `values.js`, `forces.js`: measured values with sources

@@ -1,13 +1,15 @@
-# Atoms
+# Atoms, and all 17 fields
 
-Two programs, each with its own live window:
+Three programs, each with its own live window:
 - **[Several atoms](#several-atoms)**: up to 32 atoms of hydrogen, helium, lithium, carbon, nitrogen, oxygen and fluorine, on a grid as large as your graphics card can hold.
 - **[Two atoms](#two-atoms)**: two hydrogen atoms, done with greater care for spin.
+- **[All 17 fields](#all-17-fields)**: every known field in one cube, far smaller than an atom.
 
 Install [Rust](https://rustup.rs), then in this folder:
 ```
 cargo run --release --bin several-atoms
 cargo run --release
+cargo run --release --bin all-fields
 ```
 The first time takes several minutes, because the window and graphics libraries have to be built. They need a graphics chip with Vulkan, DirectX 12 or Metal.
 
@@ -162,3 +164,56 @@ Takes about four minutes. Name parts to run only those: `one`, `held`, `bond`, `
 - Atomic units: [NIST CODATA 2022](https://physics.nist.gov/cuu/Constants/)
 - Measured distance, 0.74144 angstrom: [NIST Chemistry WebBook](https://webbook.nist.gov/cgi/cbook.cgi?ID=C1333740&Mask=1000)
 - Measured bond energy: the energy needed to split the molecule, 36,118 per cm, plus the energy of its resting vibration, 2,170 per cm, both from the same NIST page. Together that is 4.75 eV
+
+# All 17 fields
+
+Every known field in one cube: six quarks, six leptons (the electron's field is always in), the photon, W, Z and gluon, and the Higgs. It is the [17-field web page](../README.md#all-17-fields) as a program. The physics is not written twice: the program takes it from `all-fields.js` when it is built, so keep the whole repository together.
+
+![Only the electron's field was shaken here. It has woken light and a little of the Z](../pictures/all-fields-electron.png)
+
+## Run it
+```
+cargo run --release --bin all-fields
+cargo run --release --bin all-fields -- all --grid 96
+cargo run --release --bin all-fields -- electron
+cargo run --release --bin all-fields -- run higgs 1000
+```
+The first opens the window. `run` works without a window and prints where the energy is. Starts are `higgs` (it switches on from nothing), `all`, or the name of one field. `--help` lists the rest.
+
+In the window, press **Shake** beside a field to stir only that one, or **Look** to see it alone.
+
+## Larger grids
+The distance between points is fixed at 8 x 10^-19 metres, because the heavy fields need it, so more points make a larger cube.
+
+| Points a side | Cube, metres | Graphics memory | Largest single field |
+|---|---|---|---|
+| 48 | 3.8 x 10^-17 | 0.09 GB | 23 MB |
+| 96 | 7.7 x 10^-17 | 0.7 GB | 184 MB |
+| 128 | 1.0 x 10^-16 | 1.6 GB | 436 MB |
+| 192 | 1.5 x 10^-16 | 5.5 GB | 1.5 GB |
+| 256 | 2.1 x 10^-16 | 13 GB | 3.5 GB |
+
+Graphics cards also limit the size of one field, not only the total. The program says so if a grid is too big for yours. Grids above 128 have not been tried: the laptop this was written on cannot hold them. On that laptop (Intel Iris Xe), 48 runs at about 14 frames a second and 64 at about 6.
+
+A proton is about 1.7 x 10^-15 metres across, so no grid here can hold one, let alone an atom.
+
+## What this is not
+- **The 12 matter fields are plain waves without spin**, so there is no Pauli exclusion.
+- **All the fields are classical waves**, so quarks do not lock together into protons.
+- **The three families do not mix**, and neutrino masses are set to zero.
+- **Gravity is left out.** At its real strength it would change nothing here.
+
+## Check it yourself
+```
+cargo run --release --bin all-fields -- check
+```
+Takes about a minute. It has 38 checks: `page`, `steady`, `masses`, `still`, `wake`. All passed on 30 December 2026.
+
+| Question | Result |
+|---|---|
+| Does it agree with the web page? | Every field's energy agrees to better than 1 part in a million of the total, at the start and after 200 steps |
+| Is energy kept? | To 0.14% when the Higgs field switches on, 0.72% when all 17 are shaken, over 2,000 steps |
+| Do the masses come out right? | W 80.362, Z 91.188, Higgs 125.130, top 172.600, bottom 4.186, tau 1.777 and charm 1.272 GeV. Lighter fields swing too slowly to time |
+| Which fields does each one wake? | The same as on the web page: electron, light and the Z but never gluons; neutrino, the Z only; quarks, gluons most |
+
+The forces are checked against a separate 64-bit working through the web page, with `node tools/check-all-fields.mjs`.

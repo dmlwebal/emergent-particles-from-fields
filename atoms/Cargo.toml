@@ -15,6 +15,10 @@ path = "src/main.rs"
 name = "several-atoms"
 path = "src/several/main.rs"
 
+[[bin]]
+name = "all-fields"
+path = "src/all_fields/main.rs"
+
 [dependencies]
 eframe = { version = "*", default-features = false, features = ["wgpu", "default_fonts"] }
 pollster = "*"

@@ -101,6 +101,8 @@ What counts as photon, W or Z at a point, and as the upper or lower member of a 
 
 Chosen, not measured: ripples of strength about 0.01 in every matter field and the Higgs field when it switches on, and the size and strength of each pulse.
 
+The Rust version (`atoms/src/all_fields/`) reads its equations from `all-fields.js` and uses the same values.
+
 ## Several atoms (`atoms/src/several/`)
 Atomic units: the electron's mass and charge and Planck's constant / 2 pi are 1. A length of 1 is 0.529177 angstrom and an energy of 1 is 27.2114 eV (NIST CODATA 2022).
 
