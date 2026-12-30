@@ -5,7 +5,7 @@ A 3D grid of fields, run live in the browser on the graphics chip. **Nothing in 
 ![Lumps that formed from an even mist](pictures/stir.png)
 
 ## Run it
-Open `index.html` in an up-to-date Chrome or Edge (it needs WebGPU). There is nothing to install. Add `?n=64` to the address for a slower computer.
+**[Run it in your browser](https://dmlwebal.github.io/emergent-particles-from-fields/)**, in an up-to-date Chrome or Edge (it needs WebGPU). Or download it and open `index.html`. There is nothing to install. Add `?n=64` to the address for a slower computer.
 
 Drag to look, W A S D to fly. You can change the electric charge, temperature and how much charge a starting lump holds, and turn time round. Gravity can be off, at its real strength, strong enough to see, or as it would be 1 metre from a black hole. Orange buttons are on or in use.
 
@@ -21,6 +21,11 @@ This matters. On the laptop this was written on, the chip's own sine and cosine 
 ## Precise mode
 [`rust/`](rust/README.md) holds the same physics written again in Rust, with 64-bit or 32-bit numbers. It has no picture; it is there to check the browser version and for exact runs.
 
+## Two atoms
+[`atoms/`](atoms/README.md) is a second program, in Rust, with its own live window. Its cube is 1 nanometre wide and holds two hydrogen atoms. The electrons are fields that obey their own quantum equation, and the atoms bond by themselves.
+
+![Two hydrogen atoms that have joined](pictures/atoms.png)
+
 ## What is simulated
 | Field | Numbers per node | Notes |
 |---|---|---|
@@ -35,7 +40,7 @@ The cube is about 1.0 x 10^-16 metres a side, a volume of about 1.1 x 10^-48 cub
 
 ## What this is not
 - **Not a full quantum simulation.** These are classical waves. There is no Pauli exclusion, no Dirac field and no quantum fluctuation. A lump can hold any charge above a rough minimum, not just whole numbers.
-- **Not the Standard Model.** The matter field borrows the top quark's mass but does not behave like a quark. The strong and weak forces are only listed, in `forces.js`.
+- **Not the Standard Model.** The matter field borrows the top quark's mass but does not behave like a quark. Of the 17 known fields, 14 are missing from the browser version: the electron, muon and tau, the three neutrinos, the other five quarks, the gluon, and the W and Z. The strong and weak forces are only listed, in `forces.js`. The electron's field is in the two-atom program.
 - **Gravity is put in, not emergent.** At its measured strength it changes nothing here (a dip of 2 in 10^32), so you can multiply it by up to 10^31 to make it visible.
 
 ## Results
@@ -85,6 +90,7 @@ Name parts to run only those, for example `node tools/check.mjs check-pictures e
 - `lump.js`: exact round-lump solver, used for predictions
 - `chip.js`: tests the graphics chip and picks the best sums for it
 - `rust/`: precise mode, 64-bit or 32-bit
+- `atoms/`: two hydrogen atoms, in a window
 - `view.js`, `main.js`: the 3D view and the controls
 - `values.js`, `forces.js`: measured values with sources
 - `stage-1/`, `stage-2/`: earlier versions, before electromagnetism and before gravity

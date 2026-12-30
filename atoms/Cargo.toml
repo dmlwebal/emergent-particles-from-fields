@@ -1,0 +1,15 @@
+[package]
+name = "two-atoms"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Two hydrogen atoms from the electrons' own quantum equation, live on the graphics chip."
+publish = false
+
+[dependencies]
+eframe = { version = "*", default-features = false, features = ["wgpu", "default_fonts"] }
+pollster = "*"
+bytemuck = { version = "1", features = ["derive"] }
+
+[profile.release]
+opt-level = 3
