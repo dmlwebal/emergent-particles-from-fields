@@ -59,7 +59,7 @@ The last figure is smaller than 32-bit numbers can hold (about 1 part in 10^7), 
 "Easy made-up values" on the page swaps in `f2` 4, `g2` 1, `e` 0.2, `dx` 0.5 and `dt` 0.1.
 
 ## Force strengths: collated and cross-checked
-Only electromagnetism and gravity act in the simulation. The strong and weak forces would each need fields of their own. `node tools/check-forces.mjs` checks that independent measurements agree.
+Only electromagnetism and gravity act on the first page. All but gravity act on the 17-field page. `node tools/check-forces.mjs` checks that independent measurements agree.
 
 | Force | Value | Source |
 |---|---|---|
@@ -69,6 +69,37 @@ Only electromagnetism and gravity act in the simulation. The strong and weak for
 | Weak mixing angle (effective) | 0.23154 +/- 0.00006 | [PDG 2026](https://pdg.lbl.gov/2026/reviews/rpp2026-rev-phys-constants.pdf) |
 | Weak mixing angle, one experiment | 0.23152 +/- 0.00031 | [CMS at CERN](https://arxiv.org/abs/2408.07622) |
 | Gravity | 6.70883(15)e-39 per GeV^2 | [NIST](https://physics.nist.gov/cgi-bin/cuu/Value?bgspu) |
+
+## The 17-field page (`all-fields.js`)
+Each node holds 191 numbers: 103 for the fields and the links between nodes, and 88 for how fast they change. The grid is 48 points a side unless you change it, and points are the same distance apart as above; one step is 0.2 of a unit of time.
+
+| Field | Mass used, GeV | Electric charge |
+|---|---|---|
+| Up, charm, top quarks | 0.00216, 1.2729, 172.60 | +2/3 |
+| Down, strange, bottom quarks | 0.00470, 0.0929, 4.1859 | -1/3 |
+| Electron, muon, tau | 0.00051099895, 0.1056583755, 1.77693 | -1 |
+| Three neutrinos | 0 (measured only as below 0.45 eV) | 0 |
+| Photon, gluon | 0 | 0 |
+| W boson | 80.3625 | +1 and -1 |
+| Z boson | 91.1879 | 0 |
+| Higgs boson | 125.13 | 0 |
+
+All from [PDG 2026](https://pdglive.lbl.gov/). Light quark masses depend on the convention used.
+
+| Name in code | Meaning | Value | Where it comes from |
+|---|---|---|---|
+| `g2` | Strength of the weak force | 0.6528 | 2 x W mass / vev |
+| `cw` | Cosine of the weak mixing angle | 0.8813 | W mass / Z mass |
+| `g1` | Strength of the hypercharge force | 0.3500 | g2 x tangent of the same angle |
+| `e` | Electric charge | 0.3085 | g2 x sine of the same angle. Not put in: it comes out. Measured 0.3028 at rest and about 0.313 at the energy of the Z |
+| `g3` | Strength of the strong force | 1.2177 | Square root of 4 pi x 0.1180 (PDG 2026) |
+| `lam` | How stiff the Higgs field is | 0.1291 | (Higgs mass / vev)^2 / 2 |
+
+The total energy, which the rule for each step keeps steady, is written out at the top of `all-fields.js`. No field is given a mass directly: each gets it from the Higgs field. The force fields live on the links between nodes, the method of lattice gauge theory ([Wilson, 1974](https://doi.org/10.1103/PhysRevD.10.2445); [Kogut and Susskind, 1975](https://doi.org/10.1103/PhysRevD.11.395)).
+
+What counts as photon, W or Z at a point, and as the upper or lower member of a pair, is read off the direction of the Higgs field there. While the Higgs field is near zero those names mean little.
+
+Chosen, not measured: ripples of strength about 0.01 in every matter field and the Higgs field when it switches on, and the size and strength of each pulse.
 
 ## Other sources
 - Particle masses: [PDG live tables](https://pdglive.lbl.gov/)

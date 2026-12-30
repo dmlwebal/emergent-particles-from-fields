@@ -18,6 +18,25 @@ Graphics chips are allowed to be rough with some sums, and they differ. When the
 
 This matters. On the laptop this was written on, the chip's own sine and cosine are wrong by up to 3 parts in 100,000.
 
+## All 17 fields
+**[Open it in your browser](https://dmlwebal.github.io/emergent-particles-from-fields/all-fields.html)**. This is a second page, with every known field in one cube: six quarks, six leptons (the electron's field is always in), the photon, W, Z and gluon, and the Higgs. The strong, weak and electromagnetic forces follow the equations of the Standard Model.
+
+![All 17 fields after the Higgs field has switched on](pictures/all-fields.png)
+
+You can switch the Higgs field on from nothing, as happened just after the Big Bang, and watch its energy spread to the other fields. Or shake one field and see which others it wakes. A list shows how much of the energy each field holds.
+
+The grid can be 32, 48, 64, 96 or 128 points a side. On a laptop with Intel Iris Xe graphics, 48 runs at about 20 frames a second and 128 takes nearly a second a step. The two largest are meant for a strong graphics card; 128 needs 1.6 GB of graphics memory.
+
+Even 128 is far smaller than a proton. The heavy fields need points about 8 x 10^-19 metres apart, so a cube big enough for one atom would need about 2 x 10^24 points, far beyond any computer. For atoms, see [Two atoms](#two-atoms).
+
+It is simplified in ways that matter:
+- The 12 matter fields are plain waves without spin, so there is no Pauli exclusion.
+- All the fields are classical waves, so quarks do not lock together into protons.
+- The three families do not mix, and neutrino masses are set to zero.
+- Gravity is left out. At its real strength it would change nothing here.
+
+Its physics is checked on the graphics chip with `node tools/check-all-fields.mjs`; results are below.
+
 ## Precise mode
 [`rust/`](rust/README.md) holds the same physics written again in Rust, with 64-bit or 32-bit numbers. It has no picture; it is there to check the browser version and for exact runs.
 
@@ -40,7 +59,7 @@ The cube is about 1.0 x 10^-16 metres a side, a volume of about 1.1 x 10^-48 cub
 
 ## What this is not
 - **Not a full quantum simulation.** These are classical waves. There is no Pauli exclusion, no Dirac field and no quantum fluctuation. A lump can hold any charge above a rough minimum, not just whole numbers.
-- **Not the Standard Model.** The matter field borrows the top quark's mass but does not behave like a quark. Of the 17 known fields, 14 are missing from the browser version: the electron, muon and tau, the three neutrinos, the other five quarks, the gluon, and the W and Z. The strong and weak forces are only listed, in `forces.js`. The electron's field is in the two-atom program.
+- **Not the Standard Model.** The matter field borrows the top quark's mass but does not behave like a quark. Of the 17 known fields, 14 are missing from this first page: the electron, muon and tau, the three neutrinos, the other five quarks, the gluon, and the W and Z. They are all in the [17-field page](#all-17-fields).
 - **Gravity is put in, not emergent.** At its measured strength it changes nothing here (a dip of 2 in 10^32), so you can multiply it by up to 10^31 to make it visible.
 
 ## Results
@@ -60,6 +79,21 @@ Measured on 30 December 2026 on a laptop with Intel Iris Xe graphics.
 | Is emerging a one-way trip? | Not by the laws alone. Turn every motion round and 15 lumps dissolve back into the even mist. Touching a 293 K heat bath, they do not |
 
 ![Two lumps of opposite charge, with gravity turned up so the dip in spacetime shows](pictures/opposite.png)
+
+### The 17-field page
+| Question | Result |
+|---|---|
+| Do the masses come out right? | W 80.362, Z 91.188, Higgs 125.126, top 172.600, bottom 4.186, tau 1.777 and charm 1.272 GeV, each within 0.1% of the measured value used. Lighter fields swing too slowly to time |
+| Do light and gluons stay without mass? | Yes, below 0.1 GeV, the limit of the test |
+| Do the forces agree with a separate 64-bit working? | To 2 parts in 10 million, for every kind of field |
+| Is energy kept? | To 0.14% when the Higgs field switches on, 0.72% when all 17 are shaken, over 2,000 steps |
+| Does Gauss's law hold for all three forces? | To better than 0.004% of the flow |
+| Does relabelling the forces at every node change anything? | No, as it must not |
+| Which fields does each one wake? | Electron: light and the Z, never gluons. Neutrino: the Z only, never light. Quarks: gluons most. The top quark also wakes the Higgs field strongly. Light alone: nothing, beyond about 1 part in a million that is an error of the coarse grid; on a grid twice as fine it is 20 times smaller |
+
+Nothing in the code lists which field wakes which. It follows from the charges and the forces.
+
+The masses are not a prediction: the strengths were chosen from measured masses. The test shows that the Higgs field really does hand each field the right one.
 
 ### How much charge can a lump hold?
 At the measured electric charge a lone lump bursts. With a weaker charge it holds:
@@ -92,6 +126,7 @@ Name parts to run only those, for example `node tools/check.mjs check-pictures e
 - `rust/`: precise mode, 64-bit or 32-bit
 - `atoms/`: two hydrogen atoms, in a window
 - `view.js`, `main.js`: the 3D view and the controls
+- `all-fields.html`, `all-fields.js`, `all-main.js`: the page with all 17 fields, its physics and its controls
 - `values.js`, `forces.js`: measured values with sources
 - `stage-1/`, `stage-2/`: earlier versions, before electromagnetism and before gravity
 

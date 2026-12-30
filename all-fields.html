@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>All 17 quantum fields</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="all">
+<main>
+  <canvas id="c" tabindex="0" aria-label="3D view of the fields. Drag to look, W A S D or arrow keys to fly, Q and E for down and up."></canvas>
+  <section class="panel" id="controls" aria-label="Controls">
+    <h1>All 17 fields</h1>
+    <p id="say" role="status">Starting the graphics chip…</p>
+    <p class="help key">Orange words mean on, or in use now.</p>
+    <div class="row"><button data-start="big">Switch the Higgs field on <span class="state"></span></button><button data-start="all">Shake all 17 fields <span class="state"></span></button></div>
+    <p class="help">To shake just one field, press Shake beside it in the list.</p>
+    <div class="row"><button data-view="all">Look at all of them <span class="state"></span></button><button data-view="quark"><i class="dot quark"></i>Quarks only <span class="state"></span></button><button data-view="lepton"><i class="dot lepton"></i>Leptons only <span class="state"></span></button><button data-view="force"><i class="dot force"></i>Forces only <span class="state"></span></button><button data-view="higgs"><i class="dot higgs"></i>Higgs only <span class="state"></span></button></div>
+    <p id="scale" class="help"></p>
+    <div class="row"><button id="pause">Pause <span class="state"></span></button></div>
+    <label><span>Brightness <span id="r-bright"></span></span> <input id="bright" type="range" min="-1.5" max="1.5" step="0.1" value="0"></label>
+    <div class="row"><button data-n="32">Small grid, 32 a side <span class="state"></span></button><button data-n="48">Medium grid, 48 a side <span class="state"></span></button><button data-n="64">Large grid, 64 a side <span class="state"></span></button><button data-n="96">Powerful computers, 96 a side <span class="state"></span></button><button data-n="128">Powerful computers, 128 a side <span class="state"></span></button></div>
+    <p class="help">A larger grid makes a larger cube, but runs slower. The largest needs 1.6 GB of graphics memory and takes up to half a minute to start. Changing it starts again.</p>
+    <details><summary>What is real here, and what is not</summary>
+      <p class="help">Real: all 17 fields are present. Each has its measured mass and electric charge. The strong, weak and electromagnetic forces follow the equations of the Standard Model, and every mass comes from the Higgs field.</p>
+      <p class="help">Simplified: the 12 matter fields are plain waves without spin, so they do not refuse to share a place as real electrons and quarks do. All the fields are classical waves, so quarks do not lock together into protons. The three families do not mix. Neutrino masses are set to zero, because they are too small to have been measured.</p>
+      <p class="help">Left out: gravity. At its real strength it would change nothing you could see here. The <a href="index.html">first simulation</a> has it.</p>
+    </details>
+    <p class="help">Drag to look. W A S D to fly, Q and E for down and up, Shift for faster.</p>
+    <p class="help"><a href="index.html">Back to the first simulation</a></p>
+  </section>
+  <section class="panel" id="read" aria-label="Readings">
+    <h2>Where the energy is</h2>
+    <table id="fields"><thead><tr><th scope="col">Field</th><th scope="col">Mass, GeV</th><th scope="col">Charge</th><th scope="col">Share</th><th scope="col"><span class="hide">Buttons</span></th></tr></thead><tbody id="rows"></tbody></table>
+    <p class="help">Share is how much of all the energy in the cube this field holds now.</p>
+    <dl><dt>Higgs field strength</dt><dd id="r-h">0</dd><dt>Total energy</dt><dd id="r-e">0</dd><dt>Energy gained or lost by error</dt><dd id="r-d">0</dd><dt>Charge on quarks and leptons</dt><dd id="r-q">0</dd><dt>Charge on W bosons</dt><dd id="r-qw">0</dd><dt>Gauss’s law, worst error</dt><dd id="r-g">0</dd><dt>Time inside the cube</dt><dd id="r-real">0</dd><dt>You have watched for</dt><dd id="r-watch">0</dd><dt>Cube, each side</dt><dd id="r-side">0</dd><dt>Points in the grid</dt><dd id="r-n">0</dd><dt>Field memory</dt><dd id="r-m">0</dd><dt>Frames a second</dt><dd id="r-f">0</dd></dl>
+    <p class="help">Higgs field strength is 1 when it is at rest, as it is around us now. At 0, nothing would have any mass.</p>
+    <p class="help">The two charges always cancel, because the cube wraps round. Gauss’s law ties each charge to the force lines leaving it. A small error means the three forces are being worked out properly.</p>
+    <p class="help">Electric charge that comes out of these fields: <span id="r-charge"></span>. Measured: 0.3028 at rest, about 0.313 at the energy of the Z boson.</p>
+    <p class="help">Chip test: <span id="chip-says">testing…</span></p>
+  </section>
+</main>
+<script src="values.js"></script><script src="forces.js"></script><script src="fields.js"></script><script src="chip.js"></script><script src="all-fields.js"></script><script src="view.js"></script><script src="all-main.js"></script>
+</body>
+</html>

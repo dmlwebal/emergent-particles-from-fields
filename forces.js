@@ -1,4 +1,4 @@
-// Force strengths, collated 30 Dec 2026. NOT YET APPLIED, except electromagnetism (alpha).
+// Force strengths, collated 30 Dec 2026. In use: electromagnetism (alpha), and in all-fields.js the strong force at the Z. The rest are here to compare with.
 // Check them with: node tools/check-forces.mjs
 const forces = {
   electromagnetic: { alphaInv: 137.035999177, err: 0.000000021, src: 'NIST CODATA 2022', url: 'https://physics.nist.gov/cgi-bin/cuu/Value?alphinv' },

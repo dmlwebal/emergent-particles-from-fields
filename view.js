@@ -35,9 +35,9 @@ fn dens(x:vec3f)->f32 { let v=textureSampleLevel(t,s,x,0.0); return v.r+v.g; }
   }
   return vec4f(pow(col+bg*tr,vec3f(0.80)),1);
 }`;
-function create(device, canvas, sim) {
+function create(device, canvas, sim, paint) {   // paint: another way of colouring what the ray passes through
   const ctx = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat(); ctx.configure({ device, format, alphaMode: 'opaque' });
-  const module = device.createShaderModule({ code: WGSL });
+  const module = device.createShaderModule({ code: paint ? WGSL.replace(/let f=textureSampleLevel[\s\S]*?q\+=h;/, () => paint + ' q+=h;') : WGSL });
   const pl = device.createRenderPipeline({ layout: 'auto', vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint: 'fs', targets: [{ format }] } });
   const uni = device.createBuffer({ size: 96, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const samp = device.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'clamp-to-edge', addressModeV: 'clamp-to-edge', addressModeW: 'clamp-to-edge' });
