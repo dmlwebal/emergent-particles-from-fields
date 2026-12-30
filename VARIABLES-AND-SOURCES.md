@@ -101,6 +101,37 @@ What counts as photon, W or Z at a point, and as the upper or lower member of a 
 
 Chosen, not measured: ripples of strength about 0.01 in every matter field and the Higgs field when it switches on, and the size and strength of each pulse.
 
+## Several atoms (`atoms/src/several/`)
+Atomic units: the electron's mass and charge and Planck's constant / 2 pi are 1. A length of 1 is 0.529177 angstrom and an energy of 1 is 27.2114 eV (NIST CODATA 2022).
+
+| Field | Rule, once settled |
+|---|---|
+| Each electron wave, psi | -(1/2) laplacian(psi) + (phi + cores + avoidance) psi = energy x psi, with every wave different from the others |
+| Electric potential, phi | laplacian(phi) = -4 pi (electrons - cores) |
+
+While they settle, both are damped waves: how fast each field speeds up is what is left over in its rule, less a drag.
+
+| Element | Charge of the core | Smoothing length | Strengths C1 to C4 | Extra push on round waves: length, strength |
+|---|---|---|---|---|
+| Hydrogen | 1 | 0.2 | -4.18023680, 0.72507482 | none |
+| Helium | 2 | 0.2 | -9.11202340, 1.69836797 | none |
+| Lithium | 3 | 0.4 | -14.03486849, 9.55347627, -1.76648817, 0.08436998 | none |
+| Carbon | 4 | 0.34883045 | -8.51377110, 1.22843203 | 0.30455321, 9.52284179 |
+| Nitrogen | 5 | 0.28917923 | -12.23481988, 1.76640728 | 0.25660487, 13.55224272 |
+| Oxygen | 6 | 0.24762086 | -16.58031797, 2.39570092 | 0.22178614, 18.26691718 |
+| Fluorine | 7 | 0.21852465 | -21.30736112, 3.07286942 | 0.19556721, 23.58494211 |
+
+These, and the eight numbers of the avoidance formula, are from Goedecker, Teter and Hutter, [Physical Review B 54, 1703 (1996)](https://arxiv.org/abs/mtrl-th/9512004), as listed by [CP2K](https://github.com/cp2k/cp2k/blob/master/data/GTH_POTENTIALS) under GTH-PADE. They were fitted to exact results for single atoms and for an even gas of electrons. No measured molecule went into them.
+
+| Chosen, not measured | Value | Why |
+|---|---|---|
+| Points | 80 or 96 a side, about 0.1 angstrom apart; 0.07 with fluorine | A finer grid changes nitrogen's bond by less than 0.0001 angstrom. Fluorine's core is narrower and needs it |
+| Width of the smooth charge standing in for each core | 0.6 | Any width gives the same answer; this one suits the grid |
+| Step | 0.40 of the gap between points | The limit is 0.45 |
+| Drag on the fields | 1.2, or 2.0 above 15 electron pairs | With 0.6, benzene shakes apart |
+| Drag on the atoms, and their mass | 0.06, and 5 for every atom | They only set how fast atoms slide to rest |
+| Start | Random mixtures of simple bumps on each atom; atoms held for 300 steps | So no shape is given |
+
 ## Other sources
 - Particle masses: [PDG live tables](https://pdglive.lbl.gov/)
 - Constants: [NIST CODATA 2022](https://physics.nist.gov/cuu/Constants/)

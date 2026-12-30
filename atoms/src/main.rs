@@ -1,5 +1,6 @@
 //! Two hydrogen atoms, from the electrons' own equation. `two-atoms` opens a window; `two-atoms check` tests it.
 mod check;
+mod look;
 mod nucleus;
 mod predict;
 mod sim;

@@ -1,3 +1,110 @@
+# Atoms
+
+Two programs, each with its own live window:
+- **[Several atoms](#several-atoms)**: up to 32 atoms of hydrogen, helium, lithium, carbon, nitrogen, oxygen and fluorine, on a grid as large as your graphics card can hold.
+- **[Two atoms](#two-atoms)**: two hydrogen atoms, done with greater care for spin.
+
+Install [Rust](https://rustup.rs), then in this folder:
+```
+cargo run --release --bin several-atoms
+cargo run --release
+```
+The first time takes several minutes, because the window and graphics libraries have to be built. They need a graphics chip with Vulkan, DirectX 12 or Metal.
+
+# Several atoms
+
+Loose atoms are placed in a cube, deliberately in the wrong places: too far apart, uneven, at the wrong angles. The electron fields then pull them into shape. **Nothing in the code knows what a bond, an angle or a molecule is.** One oxygen and two hydrogens end up as bent water. Four hydrogens end up as two separate molecules. Two heliums stay apart.
+
+![Oxygen and two hydrogens that have become water](../pictures/several-water.png)
+
+The window has twelve starting sets, from two atoms to benzene's twelve. You can look at all the electrons together or one pair at a time, hold the atoms still, and choose the grid.
+
+## Larger grids and your own atoms
+```
+cargo run --release --bin several-atoms -- benzene --grid 160
+cargo run --release --bin several-atoms -- --file my-atoms.txt --side 20 --grid 192
+cargo run --release --bin several-atoms -- run water 3000
+```
+- `--grid` is the number of points along each side. `--side` is the length of the cube in angstroms. Keep side divided by grid at 0.1 or below.
+- `--file` reads your own atoms, one a line, such as `O 0.0 0.1 -0.2`, in angstroms. The number of outer electrons must be even, and no more than 64.
+- `run` works without a window, so it can be used on a server, and prints the shapes as it goes. `--help` lists everything.
+
+| Grid | Water: memory | Benzene: memory |
+|---|---|---|
+| 80, for small sets | 30 MB | 86 MB |
+| 96, for large sets | 51 MB | 147 MB |
+| 128 | 120 MB | 341 MB |
+| 192 | 402 MB | 1.1 GB |
+| 256 | 950 MB | 2.6 GB |
+| 384 | 3.2 GB | 8.8 GB |
+
+On a laptop with Intel Iris Xe graphics, water at 80 runs about 100 steps a second and settles in 40 seconds. Benzene at 96 runs about 20 steps a second.
+
+It runs on one graphics card. Spreading one cube over many cards, as a supercomputer would need, is not written.
+
+## What is simulated
+| Field | What it obeys |
+|---|---|
+| One wave for each pair of electrons | Schrodinger's equation, feeling every atom, every electron's cloud, and an allowance for how electrons avoid each other |
+| The electric potential of everything | Poisson's equation |
+
+- **Pauli exclusion** is built in: at every step the waves are turned until each is different from all the others. The two electrons in a pair have opposite spins.
+- **The avoidance** is the local density approximation of density functional theory (Kohn and Sham, 1965): at each point, electrons avoid each other as they would in an even gas of the same thickness.
+- **The cores.** Each nucleus, with its two innermost electrons where it has them, is a fixed core with published numbers (Goedecker, Teter and Hutter, 1996). Those numbers were fitted to single atoms, not to molecules.
+
+Every field is a damped wave, so it settles into the state of lowest energy, and the atoms slide the way they are pulled.
+
+Fields left out: magnetism, the strong and weak forces, the Higgs field and gravity. Heat and light are left out too.
+
+## Results
+All 23 checks passed on 30 December 2026, on a laptop with Intel Iris Xe graphics. Each molecule started from loose atoms in the wrong places.
+
+| | This program | Same method, published | Measured |
+|---|---|---|---|
+| Hydrogen, H-H | 0.766 angstrom | 0.766 | 0.741 |
+| Nitrogen, N-N | 1.093 | 1.094 | 1.098 |
+| Carbon monoxide, C-O | 1.126 | 1.126 | 1.128 |
+| Methane, C-H | 1.096 | 1.096 | 1.087 |
+| Hydrogen fluoride, H-F | 0.935 | 0.933 | 0.917 |
+| Water, O-H | 0.970 | 0.971 | 0.958 |
+| Water, angle | 105.6 degrees | | 104.5 |
+| Ammonia, N-H | 1.021 | 1.022 | 1.012 |
+| Ammonia, angle | 107.8 degrees | | 106.7 |
+| Benzene, C-C | 1.384, all six equal | | 1.397 |
+| Benzene, angles | 120.0 degrees, all of them | | 120 |
+
+"Same method, published" is from the paper that published the cores, which worked with a different program. Agreement there shows this program solves its equations correctly. The gap to "Measured" is the method's own error.
+
+Also checked:
+- Four hydrogen atoms end as two molecules, eight as four, and two helium atoms stay apart.
+- Helium's energy agrees with a separate 64-bit calculation that uses no cube and no time steps, to 0.02 eV.
+- The pull on each atom is the slope of the energy, to 0.0002 of an atomic unit.
+- Water's energy changes by 0.01 eV at most between sitting on the grid's points and between them.
+- Every electron wave is different from the others and worth one, to 1 part in a million.
+- A finer grid gives the same length for nitrogen.
+
+![One of benzene's fifteen electron pairs](../pictures/several-benzene.png)
+
+## What this is not
+- **The movement is not in real time.** The atoms and fields slide to rest with drag, so only where they end up means anything.
+- **It is not exact.** Lengths come out within about 0.03 angstrom of measurement, but this method makes bonds too strong, and hydrogen molecules slightly too long.
+- **Every electron is paired.** Atoms or molecules with a lone electron, or with two of the same spin (such as oxygen gas), cannot be done properly.
+- **The number of electrons is fixed**, and the nuclei are placed by hand. They do not move as quantum objects.
+- **Fluorine needs a finer grid** than the rest, about 0.07 angstrom between points. It is chosen for you unless you set `--grid`.
+- **It finds a nearby resting shape**, not always the best one. A poor start can leave atoms stuck.
+
+## Check it yourself
+```
+cargo run --release --bin several-atoms -- check
+```
+Takes about seven minutes. Name parts to run only those: `basic`, `shapes`, `angles`, `groups`, `ring`, `finer`.
+
+## Sources
+- Cores, the avoidance formula and the published lengths: S. Goedecker, M. Teter and J. Hutter, [Separable dual-space Gaussian pseudopotentials](https://arxiv.org/abs/mtrl-th/9512004), Physical Review B 54, 1703 (1996). The numbers are as listed in the [CP2K project](https://github.com/cp2k/cp2k/blob/master/data/GTH_POTENTIALS) under GTH-PADE
+- Measured shapes: [NIST Computational Chemistry Comparison and Benchmark Database](https://cccbdb.nist.gov/)
+- Sizes of atoms, used only to say in words who is joined to whom: B. Cordero and others, Dalton Transactions 2832 (2008)
+- Atomic units: [NIST CODATA 2022](https://physics.nist.gov/cuu/Constants/)
+
 # Two atoms
 
 Two hydrogen atoms in a cube 1 nanometre wide, live in a window. Each electron is a field that fills the cube and obeys its own quantum equation. **Nothing in the code knows what a chemical bond is.** Put two atoms near each other and they pull themselves together, or push apart if their electrons have the same spin.
@@ -5,12 +112,9 @@ Two hydrogen atoms in a cube 1 nanometre wide, live in a window. Each electron i
 ![Two hydrogen atoms that have joined](../pictures/atoms.png)
 
 ## Run it
-Install [Rust](https://rustup.rs), then in this folder:
 ```
 cargo run --release
 ```
-The first time takes several minutes, because the window and graphics libraries have to be built. It needs a graphics chip with Vulkan, DirectX 12 or Metal.
-
 Drag to turn, scroll to move in and out. Hold the atoms at any distance with the slider, or let them go.
 
 ## What is simulated

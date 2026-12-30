@@ -27,7 +27,7 @@ You can switch the Higgs field on from nothing, as happened just after the Big B
 
 The grid can be 32, 48, 64, 96 or 128 points a side. On a laptop with Intel Iris Xe graphics, 48 runs at about 20 frames a second and 128 takes nearly a second a step. The two largest are meant for a strong graphics card; 128 needs 1.6 GB of graphics memory.
 
-Even 128 is far smaller than a proton. The heavy fields need points about 8 x 10^-19 metres apart, so a cube big enough for one atom would need about 2 x 10^24 points, far beyond any computer. For atoms, see [Two atoms](#two-atoms).
+Even 128 is far smaller than a proton. The heavy fields need points about 8 x 10^-19 metres apart, so a cube big enough for one atom would need about 2 x 10^24 points, far beyond any computer. For atoms, see [Several atoms](#several-atoms).
 
 It is simplified in ways that matter:
 - The 12 matter fields are plain waves without spin, so there is no Pauli exclusion.
@@ -40,8 +40,15 @@ Its physics is checked on the graphics chip with `node tools/check-all-fields.mj
 ## Precise mode
 [`rust/`](rust/README.md) holds the same physics written again in Rust, with 64-bit or 32-bit numbers. It has no picture; it is there to check the browser version and for exact runs.
 
+## Several atoms
+[`atoms/`](atoms/README.md) holds two programs in Rust, each with its own live window. In the first, loose atoms are dropped in the wrong places and the electron fields pull them into shape. One oxygen and two hydrogens become water, bent at 105.6 degrees (measured: 104.5). Six carbons and six hydrogens become a perfect ring. Nothing in the code knows what a molecule is.
+
+![Oxygen and two hydrogens that have become water](pictures/several-water.png)
+
+It takes up to 32 atoms and any grid your graphics card can hold, so a strong machine can go much further than the laptop it was written on. It can also run without a window.
+
 ## Two atoms
-[`atoms/`](atoms/README.md) is a second program, in Rust, with its own live window. Its cube is 1 nanometre wide and holds two hydrogen atoms. The electrons are fields that obey their own quantum equation, and the atoms bond by themselves.
+The second program in the same folder does two hydrogen atoms with greater care for spin. Its cube is 1 nanometre wide and holds two hydrogen atoms. The electrons are fields that obey their own quantum equation, and the atoms bond by themselves.
 
 ![Two hydrogen atoms that have joined](pictures/atoms.png)
 
@@ -124,7 +131,7 @@ Name parts to run only those, for example `node tools/check.mjs check-pictures e
 - `lump.js`: exact round-lump solver, used for predictions
 - `chip.js`: tests the graphics chip and picks the best sums for it
 - `rust/`: precise mode, 64-bit or 32-bit
-- `atoms/`: two hydrogen atoms, in a window
+- `atoms/`: several atoms, and two hydrogen atoms, each in a window
 - `view.js`, `main.js`: the 3D view and the controls
 - `all-fields.html`, `all-fields.js`, `all-main.js`: the page with all 17 fields, its physics and its controls
 - `values.js`, `forces.js`: measured values with sources

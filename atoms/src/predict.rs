@@ -6,7 +6,7 @@
 use crate::nucleus::erf;
 use std::f64::consts::PI;
 
-type M = Vec<Vec<f64>>;
+pub type M = Vec<Vec<f64>>;
 fn zero(n: usize) -> M { vec![vec![0.0; n]; n] }
 fn mul(a: &M, b: &M) -> M {
     let (n, m, k) = (a.len(), b[0].len(), b.len());
@@ -17,7 +17,7 @@ fn mul(a: &M, b: &M) -> M {
 fn flip(a: &M) -> M { (0..a[0].len()).map(|j| a.iter().map(|r| r[j]).collect()).collect() }
 
 /// Every level of a symmetric table and its shape, lowest first (Jacobi's method).
-fn levels(a: &M) -> (Vec<f64>, M) {
+pub fn levels(a: &M) -> (Vec<f64>, M) {
     let n = a.len();
     let mut a = a.clone();
     let mut v = zero(n);

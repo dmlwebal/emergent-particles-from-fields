@@ -5,6 +5,15 @@ edition = "2021"
 license = "MIT"
 description = "Two hydrogen atoms from the electrons' own quantum equation, live on the graphics chip."
 publish = false
+default-run = "two-atoms"
+
+[[bin]]
+name = "two-atoms"
+path = "src/main.rs"
+
+[[bin]]
+name = "several-atoms"
+path = "src/several/main.rs"
 
 [dependencies]
 eframe = { version = "*", default-features = false, features = ["wgpu", "default_fonts"] }
