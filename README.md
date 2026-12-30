@@ -79,3 +79,6 @@ Name parts to run only those, for example `node tools/check.mjs check-pictures e
 - [The same model on a 512 grid](https://arxiv.org/abs/2601.19150) (2026)
 - [CosmoLattice](https://github.com/cosmolattice/cosmolattice), field simulations of the early universe
 - [openQCD](https://luscher.web.cern.ch/openQCD/index.html), the strong force on a grid
+
+## Licence
+[MIT](LICENSE): use it, change it and share it freely, keeping the copyright notice.

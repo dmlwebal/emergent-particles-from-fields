@@ -2,6 +2,7 @@
   "name": "emergent-particles-from-fields",
   "version": "0.3.0",
   "private": true,
+  "license": "MIT",
   "description": "Simulates fields on a 3D grid in the browser and lets particle-like lumps emerge by themselves.",
   "scripts": { "check": "node tools/check.mjs check-pictures" },
   "devDependencies": { "puppeteer": "*" }
