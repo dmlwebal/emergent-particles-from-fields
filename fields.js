@@ -22,8 +22,25 @@
 // With link = 0 nothing affects anything else: the control experiment.
 (function () {
 'use strict';
-const WGSL = `
-struct P { n:u32, link:u32, dx:f32, dt:f32, f2:f32, g2:f32, cool:f32, e:f32, qbar:f32, qs:f32, G4:f32, sbar:f32, kT:f32, seed:u32, p1:u32, p2:u32 };
+// Turning a pair of numbers by an angle needs sine and cosine. A graphics chip's built-in ones may be rough: on the laptop this
+// was written on they were wrong by up to 3 parts in 100,000, enough to show against the 64-bit version in rust/.
+// So there are three ways of doing it. chip.js tests them all on the chip in use, and the physics is built with the best one.
+const TURNS = [
+  ['ours', name => `fn ${name}(u:vec2f,t:f32)->vec2f {
+  let k=round(t*0.63661977); let r=(t-k*1.5703125)-k*4.8382679e-4; let z=r*r; let q=i32(k)&3;
+  let sn=r+r*z*(-0.16666655+z*(8.3321609e-3-z*1.9515296e-4)); let cn=1.0-0.5*z+z*z*(4.1666646e-2+z*(-1.3887316e-3+z*2.4433157e-5));
+  let odd=(q&1)==1; var s=select(sn,cn,odd); var c=select(cn,sn,odd); if (q==2||q==3) { s=-s; } if (q==1||q==2) { c=-c; }
+  return vec2f(u.x*c-u.y*s,u.x*s+u.y*c);
+}`],
+  ['our spare', name => `fn ${name}(u:vec2f,t:f32)->vec2f {
+  let k=round(t*0.15915494); let h=0.5*((t-k*6.28125)-k*1.9353072e-3); let z=h*h;
+  let sn=h*(1.0+z*(-0.16666667+z*(8.3333333e-3+z*(-1.9841270e-4+z*(2.7557319e-6-z*2.5052108e-8))))); let cn=1.0+z*(-0.5+z*(4.1666667e-2+z*(-1.3888889e-3+z*(2.4801587e-5+z*(-2.7557319e-7+z*2.0876757e-9)))));
+  let s=2.0*sn*cn; let c=1.0-2.0*sn*sn; return vec2f(u.x*c-u.y*s,u.x*s+u.y*c);
+}`],
+  ["the chip's own", name => `fn ${name}(u:vec2f,t:f32)->vec2f { let c=cos(t); let s=sin(t); return vec2f(u.x*c-u.y*s,u.x*s+u.y*c); }`],
+];
+const shader = TURN => `
+struct P { n:u32, link:u32, dx:f32, dt:f32, f2:f32, g2:f32, cool:f32, e:f32, qbar:f32, qs:f32, G4:f32, sbar:f32, kT:f32, seed:u32, drag:f32, dragh:f32, jolt:f32, jolth:f32, p1:u32, p2:u32 };
 @group(0) @binding(0) var<uniform> p:P;
 @group(0) @binding(1) var<storage,read_write> phi:array<f32>;  // now
 @group(0) @binding(2) var<storage,read_write> vel:array<f32>;  // rate of change
@@ -37,12 +54,12 @@ fn fld(i:u32)->vec3f { return vec3f(phi[ix(i,0u)],phi[ix(i,1u)],phi[ix(i,2u)]); 
 fn fldv(i:u32)->vec3f { return vec3f(vel[ix(i,0u)],vel[ix(i,1u)],vel[ix(i,2u)]); }
 fn em(i:u32)->vec3f { return vec3f(phi[ix(i,3u)],phi[ix(i,4u)],phi[ix(i,5u)]); }
 fn emv(i:u32)->vec3f { return vec3f(vel[ix(i,3u)],vel[ix(i,4u)],vel[ix(i,5u)]); }
-fn turn(u:vec2f,t:f32)->vec2f { let c=cos(t); let s=sin(t); return vec2f(u.x*c-u.y*s,u.x*s+u.y*c); }
+${TURN}
 fn crs(u:vec2f,v:vec2f)->f32 { return u.x*v.y-u.y*v.x; }
 
 fn hash(v:u32)->u32 { let s=v*747796405u+2891336453u; let w=((s>>((s>>28u)+4u))^s)*277803737u; return (w>>22u)^w; }
 // One random number with a bell-curve spread of 1. Every step differs, because the node's own changing value is mixed in.
-fn bell(i:u32,v:f32)->f32 { let a=hash(hash(i+p.seed)^bitcast<u32>(v)); let b=hash(a^0x9e3779b9u); return sqrt(-2.0*log((f32(a>>8u)+0.5)/16777216.0))*cos(6.2831853*f32(b>>8u)/16777216.0); }
+fn bell(i:u32,v:f32)->f32 { let a=hash(hash(i+p.seed)^bitcast<u32>(v)); let b=hash(a^0x9e3779b9u); return sqrt(-2.0*log((f32(a>>8u)+0.5)/16777216.0))*turn(vec2f(1.0,0.0),6.2831853*f32(b>>8u)/16777216.0).x; }
 fn near(x:u32,y:u32,z:u32)->vec3f { return fld(at(x,y,z)); }
 // Matter and Higgs-like fields. Neighbours are added up one at a time: a small
 // calculation stays in the chip's fast registers, a big one spills out and crawls.
@@ -59,7 +76,7 @@ fn near(x:u32,y:u32,z:u32)->vec3f { return fld(at(x,y,z)); }
     F=(1.0-2.0*phi[ix(i,6u)])*vec3f(-p.f2*S*S*u.xy, -0.5*p.g2*S*u.z*(2.0+u.z)-2.0*p.f2*S*dot(u.xy,u.xy));
   } else { F=vec3f(-p.f2*u.xy, -p.g2*u.z); }
   let v=fldv(i)+h*(sum/(p.dx*p.dx)+F);
-  vel[ix(i,0u)]=v.x; vel[ix(i,1u)]=v.y; var w=v.z*exp(-p.cool*h); if (p.kT>0.0 && p.cool>0.0) { w+=sqrt((1.0-exp(-2.0*p.cool*h))*p.kT/(p.dx*p.dx*p.dx))*bell(i,v.z); } vel[ix(i,2u)]=w; // cooling touches the Higgs-like field only, so charge is never lost
+  vel[ix(i,0u)]=v.x; vel[ix(i,1u)]=v.y; let whole=KICK>0.75; var w=v.z*select(p.dragh,p.drag,whole); if (p.jolt>0.0) { w+=select(p.jolth,p.jolt,whole)*bell(i,v.z); } vel[ix(i,2u)]=w; // cooling touches the Higgs-like field only, so charge is never lost
 }
 // Electromagnetic field, one direction at a time. It reads only "now" and writes only
 // its own rate of change, so it does not matter which of the two passes goes first.
@@ -137,17 +154,17 @@ const MODELS = {
   easy: { dx: 0.5, dt: 0.1, f2: 4, g2: 1, e: 0.2, qs: 3, mist: 0.15, Q: 312 },
 };
 
-async function create(device, n = 128) {
+async function create(device, n = 128, way = 0) {   // way: which of TURNS to use
   const cfg = { n, cool: 0.02, link: 1, qbar: 0, boost: 0, sbar: 0, T: 0, model: 'real', ...MODELS.real };
   const c = n ** 3, cn = n / 4, S = GPUBufferUsage;
   const buf = (size, usage) => device.createBuffer({ size, usage });
   const phi = buf(c * 28, S.STORAGE | S.COPY_DST), vel = buf(c * 28, S.STORAGE | S.COPY_DST);
   const coarse = buf(cn ** 3 * 48, S.STORAGE | S.COPY_SRC), back = buf(cn ** 3 * 48, S.COPY_DST | S.MAP_READ);
-  const uni = buf(64, S.UNIFORM | S.COPY_DST);
+  const uni = buf(80, S.UNIFORM | S.COPY_DST);
   const tex = device.createTexture({ size: [n, n, n], dimension: '3d', format: 'rgba8unorm',
     usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING });
   const tex2 = device.createTexture({ size: [n, n, n], dimension: '3d', format: 'rgba16float', usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING });
-  const module = device.createShaderModule({ code: WGSL }), C = GPUShaderStage.COMPUTE;
+  const module = device.createShaderModule({ code: shader(TURNS[way][1]('turn')) }), C = GPUShaderStage.COMPUTE;
   const errs = (await module.getCompilationInfo()).messages.filter(m => m.type === 'error'); if (errs.length) throw new Error('Physics shader line ' + errs.map(m => m.lineNum + ': ' + m.message).join(' | '));
   const bgl = device.createBindGroupLayout({ entries: [
     { binding: 0, visibility: C, buffer: { type: 'uniform' } },
@@ -163,8 +180,10 @@ async function create(device, n = 128) {
   const run = (pass, pl, w) => { pass.setPipeline(pl); pass.dispatchWorkgroups(...w); };
   const W = [n / 8, n / 8, n / 4];
   function uniforms() {
-    const d = new ArrayBuffer(64), u = new Uint32Array(d), f = new Float32Array(d);
-    u[0] = n; u[1] = cfg.link; f.set([cfg.dx, cfg.dt, cfg.f2, cfg.g2, cfg.cool, cfg.link ? cfg.e : 0, cfg.qbar, cfg.qs, cfg.link ? 4 * Math.PI * K.G * cfg.boost : 0, cfg.sbar, cfg.link ? K.kB * cfg.T / K.vev : 0], 2); u[13] = Math.random() * 4294967296; device.queue.writeBuffer(uni, 0, d);
+    const d = new ArrayBuffer(80), u = new Uint32Array(d), f = new Float32Array(d);
+    u[0] = n; u[1] = cfg.link; f.set([cfg.dx, cfg.dt, cfg.f2, cfg.g2, cfg.cool, cfg.link ? cfg.e : 0, cfg.qbar, cfg.qs, cfg.link ? 4 * Math.PI * K.G * cfg.boost : 0, cfg.sbar, cfg.link ? K.kB * cfg.T / K.vev : 0], 2); u[13] = Math.random() * 4294967296;
+    // The heat bath's drag and kicks, for a whole step and a half step: worked out here in 64-bit, not on the graphics chip.
+    const kT = cfg.link ? K.kB * cfg.T / K.vev : 0; [1, 0.5].forEach((part, i) => { const x = cfg.cool * cfg.dt * part; f[14 + i] = Math.exp(-x); f[16 + i] = Math.sqrt(-Math.expm1(-2 * x) * kT / cfg.dx ** 3); }); device.queue.writeBuffer(uni, 0, d);
   }
   // Leapfrog: updates in place, so there is never a second copy of the grid.
   sim.step = (k, show = true) => {
@@ -184,6 +203,7 @@ async function create(device, n = 128) {
     return { time, Q, E, EM, dip: low, kelvin: nodes > c / 50 ? hot / nodes * cfg.dx ** 3 * K.vev / K.kB : NaN, gauss: Math.sqrt(G / (n * cfg.dx) ** 3), grid: d, cn };
   };
 
+  sim.free = () => { for (const b of [phi, vel, coarse, back, uni, tex, tex2]) b.destroy(); };
   sim.use = m => Object.assign(cfg, MODELS[m], { model: m });
   // ---- starting states (these set fields only, never particles) ----
   let seed = 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
@@ -290,5 +310,5 @@ function pairForces(lumps, cfg, L) {
 // Any drift they all share is not heat, so it is taken off first. Slow lumps only; above about a tenth of light speed it is a rough guide.
 function lumpKelvin(lumps) { const N = lumps.length; if (N < 2) return NaN; const M = lumps.reduce((s, l) => s + l.e, 0), V = [0, 1, 2].map(k => lumps.reduce((s, l) => s + l.p[k], 0) / M);
   return lumps.reduce((s, l) => s + [0, 1, 2].reduce((t, k) => t + (l.p[k] / l.e - V[k]) ** 2, 0) * l.e / 2, 0) / (1.5 * (N - 1)) * K.vev / K.kB; }
-window.QF = { lumpKelvin, pairForces, MODELS, create, findLumps };
+window.QF = { TURNS, lumpKelvin, pairForces, MODELS, create, findLumps };
 })();

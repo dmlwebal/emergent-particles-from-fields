@@ -1,0 +1,13 @@
+[package]
+name = "emergent-fields"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Precise mode of the field simulator: the same physics on the main processor, with 64-bit or 32-bit numbers."
+publish = false
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"

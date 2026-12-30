@@ -18,7 +18,7 @@
 With gravity on, clocks run at 1 + Phi and lengths at 1 - Phi, which adds small factors to the first three. They are written out at the top of `fields.js`.
 
 ## Units
-Light speed = 1, Planck's constant / 2 pi = 1, and the Higgs field's resting strength (246.22 GeV) = 1. So one unit of energy is 246.22 GeV, and the box is about 0.10 femtometres wide.
+Light speed = 1, Planck's constant / 2 pi = 1, and the Higgs field's resting strength (246.22 GeV) = 1. So one unit of energy is 246.22 GeV, and the box is about 0.10 femtometres wide. The sizes it is compared with are twice the proton's radius (0.84075 femtometres) and twice the Bohr radius (5.2918e-11 m), both NIST CODATA 2022.
 
 ## Numbers used by the physics
 | Name in code | Meaning | Value | Where it comes from |
@@ -30,6 +30,19 @@ Light speed = 1, Planck's constant / 2 pi = 1, and the Higgs field's resting str
 | `G` | Newton's constant | 4.067e-34 | 6.70883(15)e-39 per GeV^2, the same as 6.67430(15)e-11 m^3/kg/s^2 (NIST) |
 | `kB` | Boltzmann constant | 8.617333262e-14 GeV per kelvin | NIST, exact |
 | `hbarc` | Turns energy into length | 197.3269804 MeV fm | NIST, exact |
+
+### One metre from a black hole
+This choice holds the cube still 1 metre outside the horizon (by ruler) of a black hole that does not spin and is as heavy as the Sun. The page uses Schwarzschild's exact answer:
+
+| Figure | Value |
+|---|---|
+| Sun's mass times G, `sunGM` | 1.3271244e20 m^3/s^2 ([IAU 2015 Resolution B3](https://arxiv.org/abs/1510.07674)) |
+| Radius of the horizon, 2GM/c^2 | 2,953 m |
+| Pull | 8.99e16 m/s^2. This is c^2 / 1 m for any black hole much wider than 1 m |
+| How much faster a far-away clock runs | 5,907 times; more for a heavier hole |
+| How much clocks differ across the cube | 1 part in 10^16 |
+
+The last figure is smaller than 32-bit numbers can hold (about 1 part in 10^7), so inside the cube the fields run with their own real gravity and nothing else. A falling cube would feel even less, about 1 part in 10^39.
 
 ## Settings chosen for the simulation (not measured)
 | Name in code | Meaning | Value |

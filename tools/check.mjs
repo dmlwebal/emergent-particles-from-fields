@@ -1,13 +1,13 @@
 // Runs the real shaders on the real graphics chip and checks the physics.
 //   node tools/check.mjs <folder for pictures> [part ...]      (no names = all; parts are independent)
-//   parts: einstein heat melt arrow gravlaws realG pull bounds hold-real hold-big hold-mid hold-over laws control stage1 rest-same rest-opposite same opposite stir0 stir
+//   parts: chip einstein heat melt arrow gravlaws realG pull bounds hold-real hold-big hold-mid hold-over laws control stage1 rest-same rest-opposite same opposite stir0 stir
 import { createRequire } from 'module'; import { fileURLToPath, pathToFileURL } from 'url'; import path from 'path'; import fs from 'fs';
 // Needs puppeteer: run "npm install" here first, or set QF_MODULES to a folder that already has it.
 const puppeteer = createRequire(process.env.QF_MODULES ? pathToFileURL(path.join(process.env.QF_MODULES, 'x.js')) : import.meta.url)('puppeteer');
 const here = path.dirname(path.dirname(fileURLToPath(import.meta.url))), out = process.argv[2], want = process.argv.slice(3), on = n => !want.length || want.includes(n); fs.mkdirSync(out, { recursive: true });
 const MODEL = process.env.MODEL || 'real';   // or MODEL=easy
 const b = await puppeteer.launch({ headless: true, args: ['--enable-unsafe-webgpu', '--enable-gpu'], ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}) });
-const PARTS = 'einstein heat melt arrow gravlaws realG pull bounds hold-real hold-big hold-mid hold-over laws control stage1 rest-same rest-opposite same opposite stir0 stir'.split(' '), odd = want.filter(w => !PARTS.includes(w)); if (odd.length) { console.log('No such check: ' + odd.join(' ')); await b.close(); process.exit(2); }
+const PARTS = 'chip einstein heat melt arrow gravlaws realG pull bounds hold-real hold-big hold-mid hold-over laws control stage1 rest-same rest-opposite same opposite stir0 stir'.split(' '), odd = want.filter(w => !PARTS.includes(w)); if (odd.length) { console.log('No such check: ' + odd.join(' ')); await b.close(); process.exit(2); }
 let bad = 0, done = 0; const ok = (n, t, x = '') => { done++; if (!t) bad++; console.log(t ? 'PASS' : 'FAIL', n, x); };
 try {
   let p, size;
@@ -21,6 +21,11 @@ try {
   const pct = x => (100 * x).toFixed(4) + '%', gap = l => Math.abs(l[0].pos[0] - l[1].pos[0]);
   // Local conservation laws do not depend on box size, so the small box is enough here.
   if (on('laws')) { const r = await go('stir', { steps: 2000, every: 500 }, 64); ok('laws: energy steady', r.drift('E') < 0.01, pct(r.drift('E'))); ok('laws: charge steady', r.drift('Q') < 0.001, pct(r.drift('Q'))); const g = Math.max(...r.log.map(x => x.g)) / (r.e * r.qbar); ok("laws: Gauss's law holds", g < 0.001, 'worst error ' + pct(g) + ' of the background charge'); }
+  // The chip test must pass here, and must also catch faults put in on purpose.
+  if (on('chip')) { await open(64); const r = await p.evaluate(async () => { const { device, chip } = app, T = QF.TURNS, broken = ['broken', n => T[0][1](n).replace('0.16666655', '0.16660000')], q1 = await QChip.quick(device, [broken, T[1], T[2]]), q2 = await QChip.quick(device, [broken, broken, broken]), t0 = performance.now(), good = await QChip.full(device, chip.way), ms = performance.now() - t0, spare = await QChip.full(device, 1), rough = await QChip.full(device, 2); return { chip, q1, q2, good, spare, rough, ms, err: window.gpuErrors || [] }; });
+    console.log('  ' + r.chip.rows.map(x => `${x.name} ${x.worst.toExponential(1)} (${x.result})`).join('\n  ')); const run = x => x.rows.map(y => `${y.name} ${y.worst.toExponential(1)}`).join(', ');
+    ok('chip: no fault left on this chip', !r.err.length && !r.chip.faults, r.chip.says); ok('chip: the whole physics matches the 64-bit answers', !r.good.faults, `${run(r.good)}, in ${(r.ms / 1000).toFixed(1)} s`); ok('chip: so does the spare way', !r.spare.faults, run(r.spare));
+    ok('chip: a broken sine is caught and the spare is used', r.q1.way === 1 && !r.q1.faults, r.q1.says); ok('chip: when no way is good, it says so', r.q2.faults > 0, r.q2.says); console.log('  with the chip\'s own sine and cosine the whole physics gives: ' + run(r.rough) + (r.rough.faults ? ' (caught)' : ' (not caught)')); }
   if (on('einstein')) { const o = { model: 'real', e: 0.1, Q: 800, steps: 200, every: 50 }, a = await go({ single: true }, o), m = await go({ single: true, speed: 0.6 }, o), dx = m.log.slice(1).map((x, i) => { let d = x.l[0].pos[0] - m.log[i].l[0].pos[0]; return d < 0 ? d + 128 : d; }).reduce((s, d) => s + d, 0), v = dx / m.end.t, ratio = m.end.E / a.end.E, want = 1 / Math.sqrt(1 - v * v);
     ok('einstein: a fast lump keeps going and stays whole', Math.abs(v / 0.6 - 1) < 0.05 && m.end.l[0].q / m.log[0].l[0].q > 0.8, `speed ${v.toFixed(3)} of light`); ok('einstein: its energy grows as relativity says', Math.abs(ratio / want - 1) < 0.03, `${ratio.toFixed(3)} times rest energy, relativity says ${want.toFixed(3)}`);
     const L = m.end.l[0], S = a.end.l[0]; ok('einstein: speed from the fields\' momentum matches the speed seen', Math.abs(L.speed / v - 1) < 0.03, `${L.speed.toFixed(3)} and ${v.toFixed(3)}`); ok('einstein: rest mass is the same moving or still', Math.abs(L.rest / S.rest - 1) < 0.03, `${L.rest.toFixed(1)} moving, ${S.rest.toFixed(1)} still, energy of motion ${L.motion.toFixed(1)}`); }

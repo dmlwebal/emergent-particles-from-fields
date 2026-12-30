@@ -7,7 +7,19 @@ A 3D grid of fields, run live in the browser on the graphics chip. **Nothing in 
 ## Run it
 Open `index.html` in an up-to-date Chrome or Edge (it needs WebGPU). There is nothing to install. Add `?n=64` to the address for a slower computer.
 
-Drag to look, W A S D to fly. You can change the electric charge, gravity, temperature and how much charge a starting lump holds, and turn time round.
+Drag to look, W A S D to fly. You can change the electric charge, temperature and how much charge a starting lump holds, and turn time round. Gravity can be off, at its real strength, strong enough to see, or as it would be 1 metre from a black hole. Orange buttons are on or in use.
+
+Everything here is tiny and very fast. The readings show the cube's size in metres and the time inside it in rontoseconds (10^-27 of a second), beside how long you have watched.
+
+## Your graphics chip is tested first
+Graphics chips are allowed to be rough with some sums, and they differ. When the page opens it tests every kind of sum the physics uses against exact answers, and builds the physics with the most accurate sine and cosine for your chip. The result is under **Graphics chip** in the controls.
+
+**Test the whole physics** there runs the real equations for a few seconds and compares them with answers worked out in 64-bit. If your chip has a fault that cannot be corrected, the page says so.
+
+This matters. On the laptop this was written on, the chip's own sine and cosine are wrong by up to 3 parts in 100,000.
+
+## Precise mode
+[`rust/`](rust/README.md) holds the same physics written again in Rust, with 64-bit or 32-bit numbers. It has no picture; it is there to check the browser version and for exact runs.
 
 ## What is simulated
 | Field | Numbers per node | Notes |
@@ -19,12 +31,12 @@ Drag to look, W A S D to fly. You can change the electric charge, gravity, tempe
 
 The first two are the Friedberg-Lee-Sirlin model of 1976; its lumps are called Q-balls. Masses and strengths use measured values (Particle Data Group 2026, NIST CODATA 2022): the top quark's mass for the matter field, the Higgs boson's mass, the electric charge and Newton's constant. Every variable and source is listed in [VARIABLES-AND-SOURCES.md](VARIABLES-AND-SOURCES.md).
 
-The grid has 2.1 million nodes and uses 117 MB. It updates in place, and the picture is drawn by walking rays through the grid, with no vertices.
+The cube is about 1.0 x 10^-16 metres a side, a volume of about 1.1 x 10^-48 cubic metres, so a proton is about 16 times wider and a hydrogen atom about a million times wider. The grid has 2.1 million nodes and uses 117 MB. It updates in place, and the picture is drawn by walking rays through the grid, with no vertices.
 
 ## What this is not
 - **Not a full quantum simulation.** These are classical waves. There is no Pauli exclusion, no Dirac field and no quantum fluctuation. A lump can hold any charge above a rough minimum, not just whole numbers.
 - **Not the Standard Model.** The matter field borrows the top quark's mass but does not behave like a quark. The strong and weak forces are only listed, in `forces.js`.
-- **Gravity is put in, not emergent.** At its measured strength it changes nothing here (a dip of 2 in 10^32), so the slider multiplies it by up to 10^31 to make it visible.
+- **Gravity is put in, not emergent.** At its measured strength it changes nothing here (a dip of 2 in 10^32), so you can multiply it by up to 10^31 to make it visible.
 
 ## Results
 Measured on 30 December 2026 on a laptop with Intel Iris Xe graphics.
@@ -39,7 +51,7 @@ Measured on 30 December 2026 on a laptop with Intel Iris Xe graphics.
 | How close can lumps be before Coulomb's point law fails? | Within 1% at gaps of 16 to 28; 10% out once touching (12) |
 | Does a fast lump obey relativity? | At 0.578 of light speed its energy is 1.244 times the rest energy; Einstein says 1.226. Its rest mass is unchanged to 1.3% |
 | Do lumps fall as Newton says? | They gain 93%, 88% and 79% of Newton's momentum at dips of 1.2%, 2.4% and 4.8%, which leads back to 100% at no dip |
-| Does the box reach the temperature it is set to? | Set to 293 K, it read 292.3 K |
+| Does the box reach the temperature it is set to? | Set to 293 K, it read 293.0 K |
 | Is emerging a one-way trip? | Not by the laws alone. Turn every motion round and 15 lumps dissolve back into the even mist. Touching a 293 K heat bath, they do not |
 
 ![Two lumps of opposite charge, with gravity turned up so the dip in spacetime shows](pictures/opposite.png)
@@ -71,6 +83,8 @@ Name parts to run only those, for example `node tools/check.mjs check-pictures e
 ## Files
 - `fields.js`: the physics (WGSL shaders), starting states, lump finder
 - `lump.js`: exact round-lump solver, used for predictions
+- `chip.js`: tests the graphics chip and picks the best sums for it
+- `rust/`: precise mode, 64-bit or 32-bit
 - `view.js`, `main.js`: the 3D view and the controls
 - `values.js`, `forces.js`: measured values with sources
 - `stage-1/`, `stage-2/`: earlier versions, before electromagnetism and before gravity
